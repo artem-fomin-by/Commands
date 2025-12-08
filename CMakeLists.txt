@@ -4,3 +4,7 @@ project(Commands)
 set(CMAKE_CXX_STANDARD 20)
 
 add_library(Commands)
+target_sources(Commands
+        PUBLIC
+        PRIVATE StringUtilities.h StringUtilities.cpp
+)
