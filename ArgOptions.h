@@ -6,13 +6,13 @@
 
 #include "StringUtilities.h"
 
-using Recognise = std::function<bool(const std::string&)>;
+using Recognise = std::function<bool(std::shared_ptr<std::string const>)>;
 
 template <typename T>
-using FromString = std::function<bool(const std::string&, T*)>;
+using FromString = std::function<bool(std::shared_ptr<std::string const>, std::shared_ptr<T>&)>;
 
 template <typename T>
-using ToString = std::function<bool(const T&, std::string&)>;
+using ToString = std::function<bool(std::shared_ptr<T const>, std::shared_ptr<std::string>&)>;
 
 template <typename T>
 struct ArgOptions
