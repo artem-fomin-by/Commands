@@ -5,6 +5,6 @@ set(CMAKE_CXX_STANDARD 20)
 
 add_library(Commands)
 target_sources(Commands
-        PUBLIC ArgOptions.h AbstractCommandArg.h
+        PUBLIC ArgOptions.h AbstractCommandArg.h ConcreteCommandArg.h
         PRIVATE StringUtilities.h StringUtilities.cpp AbstractCommandArg.cpp
 )
