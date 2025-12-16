@@ -174,6 +174,42 @@ public:
     {
         return Ref(std::reinterpret_pointer_cast<T>(from.ptr_));
     }
+
+    template <typename = void>
+    auto begin();
+
+    template <typename = void>
+    auto end();
+
+    template <typename = void>
+    auto begin() const;
+
+    template <typename = void>
+    auto end() const;
+
+    template <typename = void>
+    auto cbegin() const;
+
+    template <typename = void>
+    auto cend() const;
+
+    template <typename = void>
+    auto rbegin();
+
+    template <typename = void>
+    auto rend();
+
+    template <typename = void>
+    auto rbegin() const;
+
+    template <typename = void>
+    auto rend() const;
+
+    template <typename = void>
+    auto crbegin() const;
+
+    template <typename = void>
+    auto crend() const;
 };
 
 template <typename T, typename... Args>
@@ -508,6 +544,66 @@ template <typename T> T &Ref<T>::value()
 template <typename T> const T &Ref<T>::value() const
 {
     return *ptr_;
+}
+
+template <typename T> template <typename> auto Ref<T>::begin()
+{
+    return ptr_->begin();
+}
+
+template <typename T> template <typename> auto Ref<T>::end()
+{
+    return ptr_->end();
+}
+
+template <typename T> template <typename> auto Ref<T>::begin() const
+{
+    return std::static_pointer_cast<T const>(ptr_)->begin();
+}
+
+template <typename T> template <typename> auto Ref<T>::end() const
+{
+    return std::static_pointer_cast<T const>(ptr_)->end();
+}
+
+template <typename T> template <typename> auto Ref<T>::cbegin() const
+{
+    return ptr_->cbegin();
+}
+
+template <typename T> template <typename> auto Ref<T>::cend() const
+{
+    return ptr_->cend();
+}
+
+template <typename T> template <typename> auto Ref<T>::rbegin()
+{
+    return ptr_->rbegin();
+}
+
+template <typename T> template <typename> auto Ref<T>::rend()
+{
+    return ptr_->rend();
+}
+
+template <typename T> template <typename> auto Ref<T>::rbegin() const
+{
+    return std::static_pointer_cast<T const>(ptr_)->rbegin();
+}
+
+template <typename T> template <typename> auto Ref<T>::rend() const
+{
+    return std::static_pointer_cast<T const>(ptr_)->rend();
+}
+
+template <typename T> template <typename> auto Ref<T>::crbegin() const
+{
+    return ptr_->crbegin();
+}
+
+template <typename T> template <typename> auto Ref<T>::crend() const
+{
+    return ptr_->crend();
 }
 
 #endif // COMMANDS_TYPEUTILITIES_H
