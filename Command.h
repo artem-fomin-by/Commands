@@ -18,7 +18,7 @@ class Command : std::enable_shared_from_this<Command>
 public:
     using Recognise = std::function<bool(Ref<std::string>)>;
 private:
-    Ref<std::list<ReturningAction>> actions_;
+    Ref<std::list<Ref<ReturningAction>>> actions_;
     Ref<CommandArgsProvider> provider_;
     Ref<CommandStructure> structure_;
 
@@ -30,8 +30,8 @@ private:
 
     Ref<Recognise> recognise_;
 public:
-    Command(Ref<std::list<ReturningAction>> actions, Ref<CommandArgsProvider> provider, Ref<CommandStructure> structure, Ref<std::string> name);
-    Command(Ref<std::list<ReturningAction>> actions, Ref<CommandArgsProvider> provider, Ref<CommandStructure> structure, Ref<std::string> name, Recognise recognise);
+    Command(Ref<std::list<Ref<ReturningAction>>> actions, Ref<CommandArgsProvider> provider, Ref<CommandStructure> structure, Ref<std::string> name);
+    Command(Ref<std::list<Ref<ReturningAction>>> actions, Ref<CommandArgsProvider> provider, Ref<CommandStructure> structure, Ref<std::string> name, Recognise recognise);
 
     bool recognise(Ref<std::string> line);
     bool capture(Ref<std::string> line);

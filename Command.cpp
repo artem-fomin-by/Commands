@@ -151,7 +151,7 @@ bool Command::defaultRecognise(Ref<std::string> line)
     return true;
 }
 
-Command::Command(Ref<std::list<ReturningAction>> actions, Ref<CommandArgsProvider> provider,
+Command::Command(Ref<std::list<Ref<ReturningAction>>> actions, Ref<CommandArgsProvider> provider,
                  Ref<CommandStructure> structure, Ref<std::string> name)
 {
     recognise_ = MakeRef<Recognise>([obj = Ref(shared_from_this())](Ref<std::string> line) {
@@ -159,7 +159,7 @@ Command::Command(Ref<std::list<ReturningAction>> actions, Ref<CommandArgsProvide
     });
 }
 
-Command::Command(Ref<std::list<ReturningAction>> actions, Ref<CommandArgsProvider> provider,
+Command::Command(Ref<std::list<Ref<ReturningAction>>> actions, Ref<CommandArgsProvider> provider,
                  Ref<CommandStructure> structure, Ref<std::string> name, Recognise recognise)
                      : Command(actions, provider, structure, name)
 {
@@ -200,4 +200,6 @@ bool Command::execute() const
     auto results = MakeRef<ActionResults>();
     for (const auto& action : actions_)
         action(provider_, results);
+
+    return true;
 }
