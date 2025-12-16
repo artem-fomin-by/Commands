@@ -23,14 +23,14 @@ enum class GetResult
     Ok
 };
 
-class ActionResults
+class ActionResults : std::enable_shared_from_this<ActionResults>
 {
 public:
     using ResultCollection = std::map<size_t, Ref<std::any>>;
 private:
     Ref<std::vector<ActionResultType>> resultTypes_;
     Ref<ResultCollection> results_;
-    Ref<std::map<std::string, size_t>> namedResults_;
+    Ref<std::map<Ref<std::string>, size_t>> namedResults_;
 
 public:
     template <typename T>
@@ -75,7 +75,7 @@ template <typename T> GetResult ActionResults::tryGetResult(size_t index, Ref<T>
 template <typename T>
 GetResult ActionResults::tryGetNamedResult(Ref<std::string> str, Ref<T>& result)
 {
-    auto it = namedResults_->find(str.value());
+    auto it = namedResults_->find(str);
     if (it == namedResults_->end())
         return GetResult::NotFound;
 
@@ -91,11 +91,11 @@ template <typename T> void ActionResults::addResult(Ref<T> result)
 template <typename T>
 bool ActionResults::addNamedResult(Ref<std::string> name, Ref<T> result)
 {
-    if (namedResults_->contains(name.value()))
+    if (namedResults_->contains(name))
         return false;
 
     addResult(result);
-    namedResults_->emplace(name.value(), result);
+    namedResults_->emplace(name, result);
 
     return true;
 }
