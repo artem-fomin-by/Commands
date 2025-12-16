@@ -26,7 +26,17 @@ ConcreteCommandArg<T>::ConcreteCommandArg(Ref<ArgOptions<T>> options)
 
 template <typename T> bool ConcreteCommandArg<T>::fromString(Ref<std::string> str)
 {
-    return fromString_(str, value_);
+    Ref<T> value;
+    if (fromString_(str, value)) {
+        if (value_ == nullptr)
+            value_ = MakeRef<std::any>(value.value());
+        else
+            value_.value() = value.value();
+
+        return true;
+    }
+    else
+        return false;
 }
 
 template <typename T> bool ConcreteCommandArg<T>::toString(Ref<std::string> &res)
