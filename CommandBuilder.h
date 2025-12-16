@@ -11,10 +11,10 @@
 class CommandBuilder : std::enable_shared_from_this<CommandBuilder>
 {
 private:
-    Ref<std::list<Ref<ReturningAction>>> actions_;
-    Ref<CommandArgsProvider> argsProvider_;
-    Ref<std::string> commandName_;
-    Ref<CommandStructure> structure_;
+    Ref<std::list<Ref<ReturningAction>>> actions_ = MakeRef<std::list<Ref<ReturningAction>>>();
+    Ref<CommandArgsProvider> argsProvider_ = MakeRef<CommandArgsProvider>();
+    Ref<std::string> commandName_ = MakeRef<std::string>();
+    Ref<CommandStructure> structure_ = MakeRef<CommandStructure>();
 public:
     template <typename T>
     Ref<CommandBuilder> addArgument(Ref<FromString<T>> = nullptr, Ref<ToString<T>> = nullptr);

@@ -15,7 +15,7 @@ class CommandStructure : std::enable_shared_from_this<CommandStructure>
 public:
     using ElementsCollection = std::vector<StructureElement>;
 private:
-    Ref<ElementsCollection> elements_;
+    Ref<ElementsCollection> elements_ = MakeRef<ElementsCollection>();
 public:
     void addCommandName();
     void addArg(Ref<AbstractCommandArg> arg);
