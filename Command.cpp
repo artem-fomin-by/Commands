@@ -21,28 +21,32 @@ bool Command::isReady() const
 
 bool Command::prepare(Ref<std::string> line)
 {
-    auto words = split(line.value(), ' ');
-    auto last = std::remove(words.begin(), words.end(), "");
-    words.erase(last, words.end());
+    auto rawWords = split(line.value(), ' ');
+    auto last = std::remove(rawWords.begin(), rawWords.end(), "");
+    rawWords.erase(last, rawWords.end());
+    Ref<std::vector<Ref<std::string>>> words = MakeRef<std::vector<Ref<std::string>>>();
+    std::transform(rawWords.begin(), rawWords.end(), std::back_inserter(words.value()), [](auto& word) {
+        return MakeRef<std::string>(word);
+    });
 
     size_t structureI = 0;
     size_t unnamedArgI = 0;
     std::set<std::string> recognisedArgNames;
     size_t i = 0;
 
-    for (; i < words.size(); ++i) {
+    for (; i < words->size(); ++i) {
         if (structureI >= structure_->size())
             break;
 
         if (structure_[structureI] == StructureElement::Name) {
-            if (words[i] != name_.value())
+            if (words[i] != name_)
                 return false;
 
             structureI++;
             continue;
         }
 
-        if (auto arg = provider_[words[i]]; arg != nullptr && !recognisedArgNames.contains(words[i]) && i + 1 < words.size()) {
+        if (auto arg = provider_[words[i]]; arg != nullptr && !recognisedArgNames.contains(words[i]) && i + 1 < words->size()) {
             if (!arg->fromString(words[i + 1]))
                 return false;
 
@@ -54,8 +58,8 @@ bool Command::prepare(Ref<std::string> line)
         if (unnamedArgI >= provider_->unnamedArgsCount())
             return false;
 
-        if (words[i].front() == '\"' && words[i].back() == '\"')
-            words[i] = words[i].substr(1, words[i].size() - 2);
+        if (words[i]->front() == '\"' && words[i]->back() == '\"')
+            words[i] = words[i]->substr(1, words[i]->size() - 2);
 
         if (!provider_[unnamedArgI]->fromString(words[i]))
             return false;
@@ -64,8 +68,8 @@ bool Command::prepare(Ref<std::string> line)
         structureI++;
     }
 
-    for (; i < words.size(); ++i) {
-        if (auto arg = provider_[words[i]]; arg != nullptr && !recognisedArgNames.contains(words[i]) && i + 1 < words.size()) {
+    for (; i < words->size(); ++i) {
+        if (auto arg = provider_[words[i]]; arg != nullptr && !recognisedArgNames.contains(words[i]) && i + 1 < words->size()) {
             if (!arg->fromString(words[i + 1]))
                 return false;
 
@@ -82,28 +86,32 @@ bool Command::prepare(Ref<std::string> line)
 
 bool Command::defaultRecognise(Ref<std::string> line)
 {
-    auto words = split(line.value(), ' ');
-    auto last = std::remove(words.begin(), words.end(), "");
-    words.erase(last, words.end());
+    auto rawWords = split(line.value(), ' ');
+    auto last = std::remove(rawWords.begin(), rawWords.end(), "");
+    rawWords.erase(last, rawWords.end());
+    Ref<std::vector<Ref<std::string>>> words = MakeRef<std::vector<Ref<std::string>>>();
+    std::transform(rawWords.begin(), rawWords.end(), std::back_inserter(words.value()), [](auto& word) {
+        return MakeRef<std::string>(word);
+    });
 
     size_t structureI = 0;
     size_t unnamedArgI = 0;
     std::set<std::string> recognisedArgNames;
     size_t i = 0;
 
-    for (; i < words.size(); ++i) {
+    for (; i < words->size(); ++i) {
         if (structureI >= structure_->size())
             break;
 
         if (structure_[structureI] == StructureElement::Name) {
-            if (words[i] != name_.value())
+            if (words[i] != name_)
                 return false;
 
             structureI++;
             continue;
         }
 
-        if (auto arg = provider_[words[i]]; arg != nullptr && !recognisedArgNames.contains(words[i]) && i + 1 < words.size()) {
+        if (auto arg = provider_[words[i]]; arg != nullptr && !recognisedArgNames.contains(words[i]) && i + 1 < words->size()) {
             if (!arg->recognise(words[i + 1]))
                 return false;
 
@@ -115,8 +123,8 @@ bool Command::defaultRecognise(Ref<std::string> line)
         if (unnamedArgI >= provider_->unnamedArgsCount())
             return false;
 
-        if (words[i].front() == '\"' && words[i].back() == '\"')
-            words[i] = words[i].substr(1, words[i].size() - 2);
+        if (words[i]->front() == '\"' && words[i]->back() == '\"')
+            words[i] = words[i]->substr(1, words[i]->size() - 2);
 
         if (!provider_[unnamedArgI]->recognise(words[i]))
             return false;
@@ -125,8 +133,8 @@ bool Command::defaultRecognise(Ref<std::string> line)
         structureI++;
     }
 
-    for (; i < words.size(); ++i) {
-        if (auto arg = provider_[words[i]]; arg != nullptr && !recognisedArgNames.contains(words[i]) && i + 1 < words.size()) {
+    for (; i < words->size(); ++i) {
+        if (auto arg = provider_[words[i]]; arg != nullptr && !recognisedArgNames.contains(words[i]) && i + 1 < words->size()) {
             if (!arg->recognise(words[i + 1]))
                 return false;
 
@@ -153,9 +161,10 @@ bool Command::defaultRecognise(Ref<std::string> line)
 
 Command::Command(Ref<std::list<Ref<ReturningAction>>> actions, Ref<CommandArgsProvider> provider,
                  Ref<CommandStructure> structure, Ref<std::string> name)
+                     : actions_(actions), provider_(provider), structure_(structure), name_(name)
 {
-    recognise_ = MakeRef<Recognise>([obj = Ref(shared_from_this())](Ref<std::string> line) {
-        return Ref(obj)->defaultRecognise(line);
+    recognise_ = MakeRef<Recognise>([this](Ref<std::string> line) {
+        return defaultRecognise(line);
     });
 }
 
