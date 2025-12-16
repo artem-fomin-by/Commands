@@ -4,6 +4,12 @@
 #include <memory>
 
 template <typename T>
+class SafeEnableSharedFromThis : public std::enable_shared_from_this<T>
+{
+
+};
+
+template <typename T>
 class Ref : public std::enable_shared_from_this<Ref<T>>
 {
     std::shared_ptr<T> ptr_;
@@ -148,28 +154,28 @@ public:
     T& value();
     const T& value() const;
 
-    template <typename FromT>
-    friend Ref staticRefCast(const Ref<FromT> &from) noexcept
+    template <typename ToT>
+    friend Ref<ToT> staticRefCast(const Ref &from) noexcept
     {
-        return Ref(std::static_pointer_cast<T>(from.ptr_));
+        return Ref<ToT>(std::static_pointer_cast<ToT>(from.ptr_));
     }
 
-    template <typename FromT>
-    friend Ref dynamicRefCast(const Ref<FromT>& from) noexcept
+    template <typename ToT>
+    friend Ref<ToT> dynamicRefCast(const Ref& from) noexcept
     {
-        return Ref(std::dynamic_pointer_cast<T>(from.ptr_));
+        return Ref<ToT>(std::dynamic_pointer_cast<ToT>(from.ptr_));
     }
 
-    template <typename FromT>
-    friend Ref constRefCast(const Ref<FromT>& from) noexcept
+    template <typename ToT>
+    friend Ref<ToT> constRefCast(const Ref& from) noexcept
     {
-        return Ref(std::const_pointer_cast<T>(from.ptr_));
+        return Ref<ToT>(std::const_pointer_cast<ToT>(from.ptr_));
     }
 
-    template <typename FromT>
-    friend Ref reinterpretRefCast(const Ref<FromT>& from) noexcept
+    template <typename ToT>
+    friend Ref<ToT> reinterpretRefCast(const Ref& from) noexcept
     {
-        return Ref(std::reinterpret_pointer_cast<T>(from.ptr_));
+        return Ref<ToT>(std::reinterpret_pointer_cast<ToT>(from.ptr_));
     }
 
     template <typename = void>
