@@ -4,7 +4,7 @@
 #include <memory>
 
 template <typename T>
-class Ref
+class Ref : std::enable_shared_from_this<Ref<T>>
 {
     std::shared_ptr<T> ptr_;
 public:
@@ -14,6 +14,7 @@ public:
     Ref(T&& value) : ptr_(std::make_shared<T>(std::move(value))) {};
     Ref(const Ref& ref) = default;
     Ref(Ref&& ref) noexcept = default;
+    Ref(std::nullptr_t) : ptr_(nullptr) {}
 
     Ref& operator=(const Ref& ref) = default;
     Ref& operator=(Ref&& ref) noexcept = default;
