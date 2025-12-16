@@ -40,8 +40,8 @@ template <typename T>
 Ref<CommandBuilder> CommandBuilder::addArgument(Ref<FromString<T>> fromString, Ref<ToString<T>> toString)
 {
     return addArgument(MakeRef<ArgOptions<T>>(
-        typeid(T).name(),
-        "",
+        MakeRef<std::string>(typeid(T).name()),
+        MakeRef<std::string>(""),
         fromString,
         toString
     ));
@@ -53,7 +53,7 @@ Ref<CommandBuilder> CommandBuilder::addNamedArgument(Ref<std::string> consoleNam
                                                      Ref<ToString<T>> toString)
 {
     return addArgument(MakeRef<ArgOptions<T>>(
-        typeid(T).name(),
+        MakeRef<std::string>(typeid(T).name()),
         consoleName,
         fromString,
         toString
@@ -63,8 +63,8 @@ Ref<CommandBuilder> CommandBuilder::addNamedArgument(Ref<std::string> consoleNam
 template <typename T> Ref<CommandBuilder> CommandBuilder::addArgument(Ref<ArgOptions<T>> options)
 {
     auto argument = MakeRef<ConcreteCommandArg<T>>(options);
-    argsProvider_->addArg(argument);
-    structure_->addArg(argument);
+    argsProvider_->addArg(staticRefCast<AbstractCommandArg>(argument));
+    structure_->addArg(staticRefCast<AbstractCommandArg>(argument));
 
     return Ref(shared_from_this());
 }
