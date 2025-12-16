@@ -13,8 +13,8 @@ public:
     using ArgsCollection = std::vector<Ref<AbstractCommandArg>>;
     using NamedArgsCollection = std::map<Ref<std::string>, Ref<AbstractCommandArg>>;
 private:
-    Ref<std::vector<Ref<AbstractCommandArg>>> unnamedArgs_;
-    Ref<std::map<Ref<std::string>, Ref<AbstractCommandArg>>> namedArgs_;
+    Ref<ArgsCollection> unnamedArgs_ = MakeRef<ArgsCollection>();
+    Ref<NamedArgsCollection> namedArgs_ = MakeRef<NamedArgsCollection>();
 public:
     CommandArgsProvider() = default;
 

@@ -28,9 +28,9 @@ class ActionResults : public std::enable_shared_from_this<ActionResults>
 public:
     using ResultCollection = std::map<size_t, Ref<std::any>>;
 private:
-    Ref<std::vector<ActionResultType>> resultTypes_;
-    Ref<ResultCollection> results_;
-    Ref<std::map<Ref<std::string>, size_t>> namedResults_;
+    Ref<std::vector<ActionResultType>> resultTypes_ = MakeRef<std::vector<ActionResultType>>();
+    Ref<ResultCollection> results_ = MakeRef<ResultCollection>();
+    Ref<std::map<Ref<std::string>, size_t>> namedResults_ = MakeRef<std::map<Ref<std::string>, size_t>>();
 
 public:
     template <typename T>

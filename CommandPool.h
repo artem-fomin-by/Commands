@@ -9,7 +9,7 @@
 class CommandPool : public std::enable_shared_from_this<CommandPool>
 {
 private:
-    Ref<std::vector<Ref<Command>>> commands_;
+    Ref<std::vector<Ref<Command>>> commands_ = MakeRef<std::vector<Ref<Command>>>();
 public:
     void addCommand(Ref<Command> command);
 
