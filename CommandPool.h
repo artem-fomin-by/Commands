@@ -6,7 +6,7 @@
 #include "TypeUtilities.h"
 #include "Command.h"
 
-class CommandPool
+class CommandPool : public std::enable_shared_from_this<CommandPool>
 {
 private:
     Ref<std::vector<Ref<Command>>> commands_;

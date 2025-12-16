@@ -23,7 +23,7 @@ enum class GetResult
     Ok
 };
 
-class ActionResults : std::enable_shared_from_this<ActionResults>
+class ActionResults : public std::enable_shared_from_this<ActionResults>
 {
 public:
     using ResultCollection = std::map<size_t, Ref<std::any>>;

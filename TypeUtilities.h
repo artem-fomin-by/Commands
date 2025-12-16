@@ -4,7 +4,7 @@
 #include <memory>
 
 template <typename T>
-class Ref : std::enable_shared_from_this<Ref<T>>
+class Ref : public std::enable_shared_from_this<Ref<T>>
 {
     std::shared_ptr<T> ptr_;
 public:

@@ -10,7 +10,7 @@ enum class StructureElement
     Name
 };
 
-class CommandStructure : std::enable_shared_from_this<CommandStructure>
+class CommandStructure : public std::enable_shared_from_this<CommandStructure>
 {
 public:
     using ElementsCollection = std::vector<StructureElement>;

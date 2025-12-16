@@ -16,7 +16,7 @@ template <typename T>
 using ToString = std::function<bool(Ref<T>, Ref<std::string>&)>;
 
 template <typename T>
-struct ArgOptions : std::enable_shared_from_this<ArgOptions<T>>
+struct ArgOptions : public std::enable_shared_from_this<ArgOptions<T>>
 {
     std::string argType;
     std::string consoleName;

@@ -8,7 +8,7 @@
 #include "ConcreteCommandArg.h"
 #include "TypeUtilities.h"
 
-class CommandBuilder : std::enable_shared_from_this<CommandBuilder>
+class CommandBuilder : public std::enable_shared_from_this<CommandBuilder>
 {
 private:
     Ref<std::list<Ref<ReturningAction>>> actions_ = MakeRef<std::list<Ref<ReturningAction>>>();

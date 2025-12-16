@@ -13,7 +13,7 @@ using Action = std::function<void(Ref<CommandArgsProvider>)>;
 using ArgslessAction = std::function<void()>;
 using ReturningAction = std::function<void(Ref<CommandArgsProvider>, Ref<ActionResults>&)>;
 
-class Command : std::enable_shared_from_this<Command>
+class Command : public std::enable_shared_from_this<Command>
 {
 public:
     using Recognise = std::function<bool(Ref<std::string>)>;

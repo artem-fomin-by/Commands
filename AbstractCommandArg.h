@@ -7,7 +7,7 @@
 
 #include "TypeUtilities.h"
 
-class AbstractCommandArg : std::enable_shared_from_this<AbstractCommandArg>
+class AbstractCommandArg : public std::enable_shared_from_this<AbstractCommandArg>
 {
 protected:
     Ref<std::any> value_ = nullptr;
