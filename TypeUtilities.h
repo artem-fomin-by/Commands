@@ -2,16 +2,16 @@
 #define COMMANDS_TYPEUTILITIES_H
 
 #include <memory>
-#include <stdexcept>
 
 template <typename T>
 class Ref
 {
     std::shared_ptr<T> ptr_;
-
 public:
     Ref() = default;
-    explicit Ref(std::shared_ptr<T> ptr) : ptr_(ptr) {}
+    Ref(std::shared_ptr<T> ptr) : ptr_(ptr) {}
+    Ref(T& value) : ptr_(&value) {};
+    Ref(T&& value) : ptr_(std::make_shared<T>(std::move(value))) {};
     Ref(const Ref& ref) = default;
     Ref(Ref&& ref) noexcept = default;
 
@@ -42,13 +42,137 @@ public:
     template<typename OtherT>
     auto operator<=>(const Ref<OtherT> &other) const;
 
+    template<typename OtherT>
+    auto operator+(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    auto operator-(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    auto operator*(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    auto operator/(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    auto operator%(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    auto operator^(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    auto operator&(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    auto operator|(const Ref<OtherT> & other) const;
+
+    template <typename = void>
+    auto operator~() const;
+
+    template <typename = void>
+    auto operator!() const;
+
+    template<typename OtherT>
+    auto operator<<(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    auto operator>>(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    Ref& operator+=(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    Ref& operator-=(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    Ref& operator*=(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    Ref& operator/=(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    Ref& operator%=(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    Ref& operator&=(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    Ref& operator|=(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    Ref& operator>>=(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    Ref& operator<<=(const Ref<OtherT> & other) const;
+
+    template <typename = void>
+    Ref& operator++() const;
+
+    template <typename = void>
+    Ref operator++(int) const;
+
+    template <typename = void>
+    Ref& operator--() const;
+
+    template <typename = void>
+    Ref operator--(int) const;
+
+    template<typename OtherT>
+    auto operator&&(const Ref<OtherT> & other) const;
+
+    template<typename OtherT>
+    auto operator||(const Ref<OtherT> & other) const;
+
+    template <typename IndexT>
+    auto operator[](IndexT&& index) const;
+
+    template <typename IndexT>
+    auto operator[](const Ref<IndexT>& index) const;
+
+    template <typename... Args>
+    auto operator()(Args&&... args) const;
+
+    template <typename... Args>
+    auto operator()(const Ref<Args>&... args) const;
+
+    operator T&();
+
+    operator const T&();
+
+    template <typename = void>
+    auto operator*() const;
+
     T* operator->();
     const T* operator->() const;
 
     bool equals(const Ref &other) const;
 
-    T& operator*();
-    const T& operator*() const;
+    T& value();
+    const T& value() const;
+
+    template <typename FromT>
+    friend Ref staticRefCast(const Ref<FromT> &from) noexcept
+    {
+        return Ref(std::static_pointer_cast<T>(from.ptr_));
+    }
+
+    template <typename FromT>
+    friend Ref dynamicRefCast(const Ref<FromT>& from) noexcept
+    {
+        return Ref(std::dynamic_pointer_cast<T>(from.ptr_));
+    }
+
+    template <typename FromT>
+    friend Ref constRefCast(const Ref<FromT>& from) noexcept
+    {
+        return Ref(std::const_pointer_cast<T>(from.ptr_));
+    }
+
+    template <typename FromT>
+    friend Ref reinterpretRefCast(const Ref<FromT>& from) noexcept
+    {
+        return Ref(std::reinterpret_pointer_cast<T>(from.ptr_));
+    }
 };
 
 template <typename T, typename... Args>
@@ -67,263 +191,290 @@ template <typename T> bool Ref<T>::operator!=(std::nullptr_t) const
     return ptr_ != nullptr;
 }
 
-template <typename L, typename R, bool Supports>
-struct Operator1WrapperImpl;
-
-template <typename L, typename R>
-struct Operator1WrapperImpl<L, R, true>
-{
-    auto operator()(const L& left, const R& right) const
-    {
-        return left == right;
-    }
-};
-
-template <typename L, typename R>
-struct Operator1WrapperImpl<L, R, false>
-{
-    long long operator()(const L&, const R&) const
-    {
-        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " == " + std::string(typeid(R).name()) + " is not supported");
-    }
-};
-
-template <typename L, typename R>
-concept SupportsOperator1 = requires(const L a, const R b)
-{
-    { a == b } -> std::same_as<bool>;
-};
-
-template <typename L, typename R>
-using Operator1Wrapper = Operator1WrapperImpl<L, R, SupportsOperator1<L, R>>;
-
 template <typename T>
 template <typename OtherT>
 bool Ref<T>::operator==(const Ref<OtherT> & other) const
 {
-    return Operator1Wrapper<T, OtherT>(*ptr_, *other.ptr_);
+    return *ptr_ == *other.ptr_;
 }
-
-template <typename L, typename R, bool Supports>
-struct Operator2WrapperImpl;
-
-template <typename L, typename R>
-struct Operator2WrapperImpl<L, R, true>
-{
-    auto operator()(const L& left, const R& right) const
-    {
-        return left != right;
-    }
-};
-
-template <typename L, typename R>
-struct Operator2WrapperImpl<L, R, false>
-{
-    long long operator()(const L&, const R&) const
-    {
-        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " != " + std::string(typeid(R).name()) + " is not supported");
-    }
-};
-
-template <typename L, typename R>
-concept SupportsOperator2 = requires(const L a, const R b)
-{
-    { a != b } -> std::same_as<bool>;
-};
-
-template <typename L, typename R>
-using Operator2Wrapper = Operator2WrapperImpl<L, R, SupportsOperator2<L, R>>;
 
 template <typename T>
 template <typename OtherT>
 bool Ref<T>::operator!=(const Ref<OtherT> & other) const
 {
-    return Operator2Wrapper<T, OtherT>(*ptr_, *other.ptr_);
+    return *ptr_ != *other.ptr_;
 }
-
-template <typename L, typename R, bool Supports>
-struct Operator3WrapperImpl;
-
-template <typename L, typename R>
-struct Operator3WrapperImpl<L, R, true>
-{
-    auto operator()(const L& left, const R& right) const
-    {
-        return left < right;
-    }
-};
-
-template <typename L, typename R>
-struct Operator3WrapperImpl<L, R, false>
-{
-    long long operator()(const L&, const R&) const
-    {
-        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " < " + std::string(typeid(R).name()) + " is not supported");
-    }
-};
-
-template <typename L, typename R>
-concept SupportsOperator3 = requires(const L a, const R b)
-{
-    { a < b } -> std::same_as<bool>;
-};
-
-template <typename L, typename R>
-using Operator3Wrapper = Operator3WrapperImpl<L, R, SupportsOperator3<L, R>>;
 
 template <typename T>
 template <typename OtherT>
 bool Ref<T>::operator<(const Ref<OtherT> & other) const
 {
-    return Operator3Wrapper<T, OtherT>(*ptr_, *other.ptr_);
+    return *ptr_ < *other.ptr_;
 }
-
-template <typename L, typename R, bool Supports>
-struct Operator4WrapperImpl;
-
-template <typename L, typename R>
-struct Operator4WrapperImpl<L, R, true>
-{
-    auto operator()(const L& left, const R& right) const
-    {
-        return left > right;
-    }
-};
-
-template <typename L, typename R>
-struct Operator4WrapperImpl<L, R, false>
-{
-    long long operator()(const L&, const R&) const
-    {
-        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " > " + std::string(typeid(R).name()) + " is not supported");
-    }
-};
-
-template <typename L, typename R>
-concept SupportsOperator4 = requires(const L a, const R b)
-{
-    { a > b } -> std::same_as<bool>;
-};
-
-template <typename L, typename R>
-using Operator4Wrapper = Operator4WrapperImpl<L, R, SupportsOperator4<L, R>>;
 
 template <typename T>
 template <typename OtherT>
 bool Ref<T>::operator>(const Ref<OtherT> & other) const
 {
-    return Operator4Wrapper<T, OtherT>(*ptr_, *other.ptr_);
+    return *ptr_ > *other.ptr_;
 }
-
-template <typename L, typename R, bool Supports>
-struct Operator5WrapperImpl;
-
-template <typename L, typename R>
-struct Operator5WrapperImpl<L, R, true>
-{
-    auto operator()(const L& left, const R& right) const
-    {
-        return left <= right;
-    }
-};
-
-template <typename L, typename R>
-struct Operator5WrapperImpl<L, R, false>
-{
-    long long operator()(const L&, const R&) const
-    {
-        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " <= " + std::string(typeid(R).name()) + " is not supported");
-    }
-};
-
-template <typename L, typename R>
-concept SupportsOperator5 = requires(const L a, const R b)
-{
-    { a <= b } -> std::same_as<bool>;
-};
-
-template <typename L, typename R>
-using Operator5Wrapper = Operator5WrapperImpl<L, R, SupportsOperator5<L, R>>;
 
 template <typename T>
 template <typename OtherT>
 bool Ref<T>::operator<=(const Ref<OtherT> & other) const
 {
-    return Operator5Wrapper<T, OtherT>(*ptr_, *other.ptr_);
+    return *ptr_ <= *other.ptr_;
 }
-
-template <typename L, typename R, bool Supports>
-struct Operator6WrapperImpl;
-
-template <typename L, typename R>
-struct Operator6WrapperImpl<L, R, true>
-{
-    auto operator()(const L& left, const R& right) const
-    {
-        return left >= right;
-    }
-};
-
-template <typename L, typename R>
-struct Operator6WrapperImpl<L, R, false>
-{
-    long long operator()(const L&, const R&) const
-    {
-        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " >= " + std::string(typeid(R).name()) + " is not supported");
-    }
-};
-
-template <typename L, typename R>
-concept SupportsOperator6 = requires(const L a, const R b)
-{
-    { a >= b } -> std::same_as<bool>;
-};
-
-template <typename L, typename R>
-using Operator6Wrapper = Operator6WrapperImpl<L, R, SupportsOperator6<L, R>>;
 
 template <typename T>
 template <typename OtherT>
 bool Ref<T>::operator>=(const Ref<OtherT> & other) const
 {
-    return Operator6Wrapper<T, OtherT>(*ptr_, *other.ptr_);
+    return *ptr_ >= *other.ptr_;
 }
-
-template <typename L, typename R, bool Supports>
-struct Operator7WrapperImpl;
-
-template <typename L, typename R>
-struct Operator7WrapperImpl<L, R, true>
-{
-    auto operator()(const L& left, const R& right) const
-    {
-        return left <=> right;
-    }
-};
-
-template <typename L, typename R>
-struct Operator7WrapperImpl<L, R, false>
-{
-    long long operator()(const L&, const R&) const
-    {
-        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " <=> " + std::string(typeid(R).name()) + " is not supported");
-    }
-};
-
-template <typename L, typename R>
-concept SupportsOperator7 = requires(const L a, const R b)
-{
-    { a <=> b } -> std::integral;
-};
-
-template <typename L, typename R>
-using Operator7Wrapper = Operator7WrapperImpl<L, R, SupportsOperator7<L, R>>;
 
 template <typename T>
 template <typename OtherT>
-auto Ref<T>::operator<=>(const Ref<OtherT> & other) const
+auto Ref<T>::operator<=>(const Ref<OtherT> &other) const
 {
-    return Operator7Wrapper<T, OtherT>()(*ptr_, *other.ptr_);
+    return *ptr_ <=> *other.ptr_;
+}
+
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator+(const Ref<OtherT> &other) const
+{
+    auto res = *ptr_ + *other.ptr_;
+    return MakeRef<decltype(res)>(std::move(res));
+}
+
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator-(const Ref<OtherT> &other) const
+{
+    auto res = *ptr_ - *other.ptr_;
+    return MakeRef<decltype(res)>(std::move(res));
+}
+
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator*(const Ref<OtherT> &other) const
+{
+    auto res = *ptr_ * *other.ptr_;
+    return MakeRef<decltype(res)>(std::move(res));
+}
+
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator/(const Ref<OtherT> &other) const
+{
+    auto res = *ptr_ / *other.ptr_;
+    return MakeRef<decltype(res)>(std::move(res));
+}
+
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator%(const Ref<OtherT> &other) const
+{
+    auto res = *ptr_ % *other.ptr_;
+    return MakeRef<decltype(res)>(std::move(res));
+}
+
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator^(const Ref<OtherT> &other) const
+{
+    auto res = *ptr_ ^ *other.ptr_;
+    return MakeRef<decltype(res)>(std::move(res));
+}
+
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator&(const Ref<OtherT> &other) const
+{
+    auto res = *ptr_ & *other.ptr_;
+    return MakeRef<decltype(res)>(std::move(res));
+}
+
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator|(const Ref<OtherT> &other) const
+{
+    auto res = *ptr_ | *other.ptr_;
+    return MakeRef<decltype(res)>(std::move(res));
+}
+
+template <typename T> template <typename> auto Ref<T>::operator~() const
+{
+    auto res = ~*ptr_;
+    return MakeRef<decltype(res)>(std::move(res));
+}
+
+template <typename T> template <typename> auto Ref<T>::operator!() const
+{
+    auto res = !*ptr_;
+    return MakeRef<decltype(res)>(std::move(res));
+}
+
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator<<(const Ref<OtherT> &other) const
+{
+    auto res = *ptr_ << *other.ptr_;
+    return MakeRef<decltype(res)>(std::move(res));
+}
+
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator>>(const Ref<OtherT> &other) const
+{
+    auto res = *ptr_ >> *other.ptr_;
+    return MakeRef<decltype(res)>(std::move(res));
+}
+
+template <typename T>
+template <typename OtherT>
+Ref<T> &Ref<T>::operator+=(const Ref<OtherT> &other) const
+{
+    *ptr_ += *other.ptr_;
+    return *this;
+}
+
+template <typename T>
+template <typename OtherT>
+Ref<T> &Ref<T>::operator-=(const Ref<OtherT> &other) const
+{
+    *ptr_ -= *other.ptr_;
+    return *this;
+}
+
+template <typename T>
+template <typename OtherT>
+Ref<T> &Ref<T>::operator*=(const Ref<OtherT> &other) const
+{
+    *ptr_ *= *other.ptr_;
+    return *this;
+}
+
+template <typename T>
+template <typename OtherT>
+Ref<T> &Ref<T>::operator/=(const Ref<OtherT> &other) const
+{
+    *ptr_ /= *other.ptr_;
+    return *this;
+}
+
+template <typename T>
+template <typename OtherT>
+Ref<T> &Ref<T>::operator%=(const Ref<OtherT> &other) const
+{
+    *ptr_ %= *other.ptr_;
+    return *this;
+}
+
+template <typename T>
+template <typename OtherT>
+Ref<T> &Ref<T>::operator&=(const Ref<OtherT> &other) const
+{
+    *ptr_ &= *other.ptr_;
+    return *this;
+}
+
+template <typename T>
+template <typename OtherT>
+Ref<T> &Ref<T>::operator|=(const Ref<OtherT> &other) const
+{
+    *ptr_ |= *other.ptr_;
+    return *this;
+}
+
+template <typename T>
+template <typename OtherT>
+Ref<T> &Ref<T>::operator>>=(const Ref<OtherT> &other) const
+{
+    *ptr_ >>= *other.ptr_;
+    return *this;
+}
+
+template <typename T>
+template <typename OtherT>
+Ref<T> &Ref<T>::operator<<=(const Ref<OtherT> &other) const
+{
+    *ptr_ <<= *other.ptr_;
+    return *this;
+}
+
+template <typename T> template <typename> Ref<T>& Ref<T>::operator++() const
+{
+    ++*ptr_;
+    return *this;
+}
+
+template <typename T> template <typename> Ref<T> Ref<T>::operator++(int) const
+{
+    return MakeRef<T>(*ptr_++);
+}
+
+template <typename T> template <typename> Ref<T>& Ref<T>::operator--() const
+{
+    *ptr_--;
+    return *this;
+}
+
+template <typename T> template <typename> Ref<T> Ref<T>::operator--(int) const
+{
+    return MakeRef<T>(*ptr_--);;
+}
+
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator&&(const Ref<OtherT> &other) const
+{
+    return *ptr_ && *other.ptr_;
+}
+
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator||(const Ref<OtherT> &other) const
+{
+    return *ptr_ || *other.ptr_;
+}
+
+template <typename T> template <typename IndexT> auto Ref<T>::operator[](IndexT&& index) const {
+    return (*ptr_)[std::forward<IndexT>(index)];
+}
+
+template <typename T>
+template <typename IndexT>
+auto Ref<T>::operator[](const Ref<IndexT> &index) const
+{
+    return (*ptr_)[index.value()];
+}
+
+template <typename T> template <typename... Args> auto Ref<T>::operator()(Args &&...args) const
+{
+    return (*ptr_)(std::forward<Args...>(args...));
+}
+
+template <typename T>
+template <typename... Args>
+auto Ref<T>::operator()(const Ref<Args> &...args) const
+{
+    return (*ptr_)(args.value()...);
+}
+
+template <typename T> Ref<T>::operator T &()
+{
+    return value();
+}
+
+template <typename T> Ref<T>::operator const T &() {
+    return value();
+}
+
+template <typename T> template <typename> auto Ref<T>::operator*() const
+{
+    return **ptr_;
 }
 
 template <typename T> T *Ref<T>::operator->()
@@ -342,12 +493,12 @@ bool Ref<T>::equals(const Ref & other) const
     return ptr_ == other.ptr_;
 }
 
-template <typename T> T &Ref<T>::operator*()
+template <typename T> T &Ref<T>::value()
 {
     return *ptr_;
 }
 
-template <typename T> const T &Ref<T>::operator*() const
+template <typename T> const T &Ref<T>::value() const
 {
     return *ptr_;
 }
