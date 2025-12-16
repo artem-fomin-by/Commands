@@ -5,33 +5,35 @@
 #include <string>
 #include <memory>
 
+#include "TypeUtilities.h"
+
 class AbstractCommandArg : std::enable_shared_from_this<AbstractCommandArg>
 {
 protected:
-    std::shared_ptr<std::any> value_ = nullptr;
+    Ref<std::any> value_ = nullptr;
 
-    std::shared_ptr<std::string> type_;
-    std::shared_ptr<std::string> consoleName_;
+    Ref<std::string> type_;
+    Ref<std::string> consoleName_;
 
-    std::shared_ptr<std::any> defaultValue_;
+    Ref<std::any> defaultValue_;
 
     AbstractCommandArg(
-        std::shared_ptr<std::string> type,
-        std::shared_ptr<std::string> consoleName,
-        std::shared_ptr<std::any> defaultValue = nullptr);
+        Ref<std::string> type,
+        Ref<std::string> consoleName,
+        Ref<std::any> defaultValue = nullptr);
 
 public:
     virtual ~AbstractCommandArg() = default;
 
-    virtual bool fromString(std::shared_ptr<std::string> str) = 0;
-    virtual bool toString(std::shared_ptr<std::string>& res) = 0;
-    virtual bool recognise(std::shared_ptr<std::string> str) = 0;
+    virtual bool fromString(Ref<std::string> str) = 0;
+    virtual bool toString(Ref<std::string>& res) = 0;
+    virtual bool recognise(Ref<std::string> str) = 0;
 
     template <typename T>
-    std::shared_ptr<T> getValue() const;
+    Ref<T> getValue() const;
 
-    std::shared_ptr<std::string const> type() const;
-    std::shared_ptr<std::string const> consoleName() const;
+    Ref<std::string const> type() const;
+    Ref<std::string const> consoleName() const;
 
     virtual void reset();
     bool isSet() const;
@@ -40,7 +42,7 @@ public:
 };
 
 template <typename T>
-std::shared_ptr<T> AbstractCommandArg::getValue() const
+Ref<T> AbstractCommandArg::getValue() const
 {
     if (!isSet())
         throw std::out_of_range("Can't get value from the argument cause it's not set");

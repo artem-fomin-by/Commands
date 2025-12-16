@@ -5,32 +5,33 @@
 #include <memory>
 
 #include "StringUtilities.h"
+#include "TypeUtilities.h"
 
-using Recognise = std::function<bool(std::shared_ptr<std::string const>)>;
-
-template <typename T>
-using FromString = std::function<bool(std::shared_ptr<std::string const>, std::shared_ptr<T>&)>;
+using Recognise = std::function<bool(Ref<std::string const>)>;
 
 template <typename T>
-using ToString = std::function<bool(std::shared_ptr<T const>, std::shared_ptr<std::string>&)>;
+using FromString = std::function<bool(Ref<std::string const>, Ref<T>&)>;
+
+template <typename T>
+using ToString = std::function<bool(Ref<T const>, Ref<std::string>&)>;
 
 template <typename T>
 struct ArgOptions
 {
     std::string argType;
     std::string consoleName;
-    std::shared_ptr<FromString<T>> fromString;
-    std::shared_ptr<ToString<T>> toString;
-    std::shared_ptr<Recognise> recognise;
-    std::shared_ptr<T> defaultValue;
+    Ref<FromString<T>> fromString;
+    Ref<ToString<T>> toString;
+    Ref<Recognise> recognise;
+    Ref<T> defaultValue;
 
     explicit ArgOptions(
         std::string argType_ = typeid(T).name(),
         std::string consoleName_ = "",
-        std::shared_ptr<FromString<T>> fromString_ = nullptr,
-        std::shared_ptr<ToString<T>> toString_ = nullptr,
-        std::shared_ptr<Recognise> recognise_ = nullptr,
-        std::shared_ptr<T> defaultValue_ = nullptr
+        Ref<FromString<T>> fromString_ = nullptr,
+        Ref<ToString<T>> toString_ = nullptr,
+        Ref<Recognise> recognise_ = nullptr,
+        Ref<T> defaultValue_ = nullptr
         ) : argType(std::move(argType_)),
             consoleName(std::move(consoleName_)),
             defaultValue(std::move(defaultValue_))

@@ -3,37 +3,38 @@
 
 #include "AbstractCommandArg.h"
 #include "ArgOptions.h"
+#include "TypeUtilities.h"
 
 template <typename T>
 class ConcreteCommandArg : public AbstractCommandArg
 {
-    std::shared_ptr<FromString<T>> fromString_;
-    std::shared_ptr<ToString<T>> toString_;
-    std::shared_ptr<Recognise> recognise_;
+    Ref<FromString<T>> fromString_;
+    Ref<ToString<T>> toString_;
+    Ref<Recognise> recognise_;
 public:
-    explicit ConcreteCommandArg(std::shared_ptr<ArgOptions<T>> options);
+    explicit ConcreteCommandArg(Ref<ArgOptions<T>> options);
 
-    bool fromString(std::shared_ptr<std::string> str) override;
-    bool toString(std::shared_ptr<std::string> &res) override;
-    bool recognise(std::shared_ptr<std::string> str) override;
+    bool fromString(Ref<std::string> str) override;
+    bool toString(Ref<std::string> &res) override;
+    bool recognise(Ref<std::string> str) override;
 };
 
 template <typename T>
-ConcreteCommandArg<T>::ConcreteCommandArg(std::shared_ptr<ArgOptions<T>> options)
+ConcreteCommandArg<T>::ConcreteCommandArg(Ref<ArgOptions<T>> options)
     : AbstractCommandArg(options->argType, options->consoleName, options->defaultValue),
       fromString_(options->fromString), toString_(options->toString), recognise_(options->recognise) {}
 
-template <typename T> bool ConcreteCommandArg<T>::fromString(std::shared_ptr<std::string> str)
+template <typename T> bool ConcreteCommandArg<T>::fromString(Ref<std::string> str)
 {
     return (*fromString_)(str, value_);
 }
 
-template <typename T> bool ConcreteCommandArg<T>::toString(std::shared_ptr<std::string> &res)
+template <typename T> bool ConcreteCommandArg<T>::toString(Ref<std::string> &res)
 {
     return (*toString_)(getValue<T>(), res);
 }
 
-template <typename T> bool ConcreteCommandArg<T>::recognise(std::shared_ptr<std::string> str)
+template <typename T> bool ConcreteCommandArg<T>::recognise(Ref<std::string> str)
 {
     return (*recognise_)(str);
 }

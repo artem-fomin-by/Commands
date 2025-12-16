@@ -1,19 +1,19 @@
 #include "AbstractCommandArg.h"
 
 AbstractCommandArg::AbstractCommandArg(
-    std::shared_ptr<std::string> type,
-    std::shared_ptr<std::string> consoleName,
-    std::shared_ptr<std::any> defaultValue)
-        : type_(std::move(type)),
-          consoleName_(std::move(consoleName)),
-          defaultValue_(std::move(defaultValue)) { }
+    Ref<std::string> type,
+    Ref<std::string> consoleName,
+    Ref<std::any> defaultValue)
+        : type_(type),
+          consoleName_(consoleName),
+          defaultValue_(defaultValue) { }
 
-std::shared_ptr<std::string const> AbstractCommandArg::type() const
+Ref<std::string const> AbstractCommandArg::type() const
 {
     return type_;
 }
 
-std::shared_ptr<std::string const> AbstractCommandArg::consoleName() const
+Ref<std::string const> AbstractCommandArg::consoleName() const
 {
     return consoleName_;
 }
