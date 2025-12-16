@@ -10,7 +10,7 @@ Ref<CommandBuilder> CommandBuilder::setCommandName(Ref<std::string> commandName)
 
 Ref<CommandBuilder> CommandBuilder::addAction(Ref<ArgslessAction> action)
 {
-    actions_->push_back(MakeRef<ReturningAction>([&action](Ref<CommandArgsProvider>, Ref<ActionResults>&) {
+    actions_->push_back(MakeRef<ReturningAction>([action](Ref<CommandArgsProvider>, Ref<ActionResults>&) {
         action();
     }));
 
@@ -19,7 +19,7 @@ Ref<CommandBuilder> CommandBuilder::addAction(Ref<ArgslessAction> action)
 
 Ref<CommandBuilder> CommandBuilder::addAction(Ref<Action> action)
 {
-    actions_->push_back(MakeRef<ReturningAction>([&action](Ref<CommandArgsProvider> provider, Ref<ActionResults>&) {
+    actions_->push_back(MakeRef<ReturningAction>([action](Ref<CommandArgsProvider> provider, Ref<ActionResults>&) {
         action(provider);
     }));
 
