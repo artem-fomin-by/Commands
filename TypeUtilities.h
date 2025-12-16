@@ -133,12 +133,9 @@ public:
     template <typename... Args>
     auto operator()(Args&&... args) const;
 
-    template <typename... Args>
-    auto operator()(const Ref<Args>&... args) const;
-
     operator T&();
 
-    operator const T&();
+    operator const T&() const;
 
     template <typename = void>
     auto operator*() const;
@@ -499,19 +496,12 @@ template <typename T> template <typename... Args> auto Ref<T>::operator()(Args &
     return (*ptr_)(std::forward<Args...>(args...));
 }
 
-template <typename T>
-template <typename... Args>
-auto Ref<T>::operator()(const Ref<Args> &...args) const
-{
-    return (*ptr_)(args.value()...);
-}
-
 template <typename T> Ref<T>::operator T &()
 {
     return value();
 }
 
-template <typename T> Ref<T>::operator const T &() {
+template <typename T> Ref<T>::operator const T &() const {
     return value();
 }
 
