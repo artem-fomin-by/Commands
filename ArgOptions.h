@@ -7,13 +7,13 @@
 #include "StringUtilities.h"
 #include "TypeUtilities.h"
 
-using Recognise = std::function<bool(Ref<std::string const>)>;
+using Recognise = std::function<bool(Ref<std::string>)>;
 
 template <typename T>
-using FromString = std::function<bool(Ref<std::string const>, Ref<T>&)>;
+using FromString = std::function<bool(Ref<std::string>, Ref<T>&)>;
 
 template <typename T>
-using ToString = std::function<bool(Ref<T const>, Ref<std::string>&)>;
+using ToString = std::function<bool(Ref<T>, Ref<std::string>&)>;
 
 template <typename T>
 struct ArgOptions : std::enable_shared_from_this<ArgOptions<T>>
