@@ -26,17 +26,17 @@ ConcreteCommandArg<T>::ConcreteCommandArg(Ref<ArgOptions<T>> options)
 
 template <typename T> bool ConcreteCommandArg<T>::fromString(Ref<std::string> str)
 {
-    return (*fromString_)(str, value_);
+    return fromString_(str, value_);
 }
 
 template <typename T> bool ConcreteCommandArg<T>::toString(Ref<std::string> &res)
 {
-    return (*toString_)(getValue<T>(), res);
+    return toString_(getValue<T>(), res);
 }
 
 template <typename T> bool ConcreteCommandArg<T>::recognise(Ref<std::string> str)
 {
-    return (*recognise_)(str);
+    return recognise_(str);
 }
 
 #endif // COMMANDS_CONCRETECOMMANDARG_H
