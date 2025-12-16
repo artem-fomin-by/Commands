@@ -79,9 +79,9 @@ struct Operator1WrapperImpl<L, R, true>
 template <typename L, typename R>
 struct Operator1WrapperImpl<L, R, false>
 {
-    long long operator()(const L& left, const R& right) const
+    long long operator()(const L&, const R&) const
     {
-        throw std::domain_error("Type " + std::string(typeid(T).name()) + " doesn't support operator ==");
+        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " == " + std::string(typeid(R).name()) + " is not supported");
     }
 };
 
@@ -92,7 +92,7 @@ concept SupportsOperator1 = requires(const L a, const R b)
 };
 
 template <typename L, typename R>
-using Operator1Wrapper = Operator1WrapperImpl<L, R, SupportsOperator1<T>>;
+using Operator1Wrapper = Operator1WrapperImpl<L, R, SupportsOperator1<L, R>>;
 
 template <typename T>
 template <typename OtherT>
@@ -101,214 +101,226 @@ bool Ref<T>::operator==(const Ref<OtherT> & other) const
     return Operator1Wrapper<T, OtherT>(*ptr_, *other.ptr_);
 }
 
-template <typename T, bool Supports>
+template <typename L, typename R, bool Supports>
 struct Operator2WrapperImpl;
 
-template <typename T>
-struct Operator2WrapperImpl<T, true>
+template <typename L, typename R>
+struct Operator2WrapperImpl<L, R, true>
 {
-    auto operator()(const T& left, const T& right) const
+    auto operator()(const L& left, const R& right) const
     {
         return left != right;
     }
 };
 
-template <typename T>
-struct Operator2WrapperImpl<T, false>
+template <typename L, typename R>
+struct Operator2WrapperImpl<L, R, false>
 {
-    long long operator()(const T& left, const T& right) const
+    long long operator()(const L&, const R&) const
     {
-        throw std::domain_error("Type " + std::string(typeid(T).name()) + " doesn't support operator !=");
+        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " != " + std::string(typeid(R).name()) + " is not supported");
     }
 };
 
-template <typename T>
-concept SupportsOperator2 = requires(const T a, const T b)
+template <typename L, typename R>
+concept SupportsOperator2 = requires(const L a, const R b)
 {
     { a != b } -> std::same_as<bool>;
 };
 
-template <typename T>
-using Operator2Wrapper = Operator2WrapperImpl<T, SupportsOperator2<T>>;
+template <typename L, typename R>
+using Operator2Wrapper = Operator2WrapperImpl<L, R, SupportsOperator2<L, R>>;
 
-template <typename T> bool Ref<T>::operator!=(const Ref & other) const
+template <typename T>
+template <typename OtherT>
+bool Ref<T>::operator!=(const Ref<OtherT> & other) const
 {
-    return Operator2Wrapper<T>(*ptr_, *other.ptr_);
+    return Operator2Wrapper<T, OtherT>(*ptr_, *other.ptr_);
 }
 
-template <typename T, bool Supports>
+template <typename L, typename R, bool Supports>
 struct Operator3WrapperImpl;
 
-template <typename T>
-struct Operator3WrapperImpl<T, true>
+template <typename L, typename R>
+struct Operator3WrapperImpl<L, R, true>
 {
-    auto operator()(const T& left, const T& right) const
+    auto operator()(const L& left, const R& right) const
     {
         return left < right;
     }
 };
 
-template <typename T>
-struct Operator3WrapperImpl<T, false>
+template <typename L, typename R>
+struct Operator3WrapperImpl<L, R, false>
 {
-    long long operator()(const T& left, const T& right) const
+    long long operator()(const L&, const R&) const
     {
-        throw std::domain_error("Type " + std::string(typeid(T).name()) + " doesn't support operator <");
+        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " < " + std::string(typeid(R).name()) + " is not supported");
     }
 };
 
-template <typename T>
-concept SupportsOperator3 = requires(const T a, const T b)
+template <typename L, typename R>
+concept SupportsOperator3 = requires(const L a, const R b)
 {
-    { a == b } -> std::same_as<bool>;
+    { a < b } -> std::same_as<bool>;
 };
 
-template <typename T>
-using Operator3Wrapper = Operator3WrapperImpl<T, SupportsOperator3<T>>;
+template <typename L, typename R>
+using Operator3Wrapper = Operator3WrapperImpl<L, R, SupportsOperator3<L, R>>;
 
-template <typename T> bool Ref<T>::operator<(const Ref & other) const
+template <typename T>
+template <typename OtherT>
+bool Ref<T>::operator<(const Ref<OtherT> & other) const
 {
-    return Operator3Wrapper<T>(*ptr_, *other.ptr_);
+    return Operator3Wrapper<T, OtherT>(*ptr_, *other.ptr_);
 }
 
-template <typename T, bool Supports>
+template <typename L, typename R, bool Supports>
 struct Operator4WrapperImpl;
 
-template <typename T>
-struct Operator4WrapperImpl<T, true>
+template <typename L, typename R>
+struct Operator4WrapperImpl<L, R, true>
 {
-    auto operator()(const T& left, const T& right) const
+    auto operator()(const L& left, const R& right) const
     {
         return left > right;
     }
 };
 
-template <typename T>
-struct Operator4WrapperImpl<T, false>
+template <typename L, typename R>
+struct Operator4WrapperImpl<L, R, false>
 {
-    long long operator()(const T& left, const T& right) const
+    long long operator()(const L&, const R&) const
     {
-        throw std::domain_error("Type " + std::string(typeid(T).name()) + " doesn't support operator >");
+        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " > " + std::string(typeid(R).name()) + " is not supported");
     }
 };
 
-template <typename T>
-concept SupportsOperator4 = requires(const T a, const T b)
+template <typename L, typename R>
+concept SupportsOperator4 = requires(const L a, const R b)
 {
-    { a == b } -> std::same_as<bool>;
+    { a > b } -> std::same_as<bool>;
 };
 
-template <typename T>
-using Operator4Wrapper = Operator4WrapperImpl<T, SupportsOperator4<T>>;
+template <typename L, typename R>
+using Operator4Wrapper = Operator4WrapperImpl<L, R, SupportsOperator4<L, R>>;
 
-template <typename T> bool Ref<T>::operator>(const Ref & other) const
+template <typename T>
+template <typename OtherT>
+bool Ref<T>::operator>(const Ref<OtherT> & other) const
 {
-    return Operator4Wrapper<T>(*ptr_, *other.ptr_);
+    return Operator4Wrapper<T, OtherT>(*ptr_, *other.ptr_);
 }
 
-template <typename T, bool Supports>
+template <typename L, typename R, bool Supports>
 struct Operator5WrapperImpl;
 
-template <typename T>
-struct Operator5WrapperImpl<T, true>
+template <typename L, typename R>
+struct Operator5WrapperImpl<L, R, true>
 {
-    auto operator()(const T& left, const T& right) const
+    auto operator()(const L& left, const R& right) const
     {
         return left <= right;
     }
 };
 
-template <typename T>
-struct Operator5WrapperImpl<T, false>
+template <typename L, typename R>
+struct Operator5WrapperImpl<L, R, false>
 {
-    long long operator()(const T& left, const T& right) const
+    long long operator()(const L&, const R&) const
     {
-        throw std::domain_error("Type " + std::string(typeid(T).name()) + " doesn't support operator <=");
+        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " <= " + std::string(typeid(R).name()) + " is not supported");
     }
 };
 
-template <typename T>
-concept SupportsOperator5 = requires(const T a, const T b)
+template <typename L, typename R>
+concept SupportsOperator5 = requires(const L a, const R b)
 {
-    { a == b } -> std::same_as<bool>;
+    { a <= b } -> std::same_as<bool>;
 };
 
-template <typename T>
-using Operator5Wrapper = Operator5WrapperImpl<T, SupportsOperator5<T>>;
+template <typename L, typename R>
+using Operator5Wrapper = Operator5WrapperImpl<L, R, SupportsOperator5<L, R>>;
 
-template <typename T> bool Ref<T>::operator<=(const Ref & other) const
+template <typename T>
+template <typename OtherT>
+bool Ref<T>::operator<=(const Ref<OtherT> & other) const
 {
-    return Operator5Wrapper<T>(*ptr_, *other.ptr_);
+    return Operator5Wrapper<T, OtherT>(*ptr_, *other.ptr_);
 }
 
-template <typename T, bool Supports>
+template <typename L, typename R, bool Supports>
 struct Operator6WrapperImpl;
 
-template <typename T>
-struct Operator6WrapperImpl<T, true>
+template <typename L, typename R>
+struct Operator6WrapperImpl<L, R, true>
 {
-    auto operator()(const T& left, const T& right) const
+    auto operator()(const L& left, const R& right) const
     {
         return left >= right;
     }
 };
 
-template <typename T>
-struct Operator6WrapperImpl<T, false>
+template <typename L, typename R>
+struct Operator6WrapperImpl<L, R, false>
 {
-    long long operator()(const T& left, const T& right) const
+    long long operator()(const L&, const R&) const
     {
-        throw std::domain_error("Type " + std::string(typeid(T).name()) + " doesn't support operator >=");
+        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " >= " + std::string(typeid(R).name()) + " is not supported");
     }
 };
 
-template <typename T>
-concept SupportsOperator6 = requires(const T a, const T b)
+template <typename L, typename R>
+concept SupportsOperator6 = requires(const L a, const R b)
 {
     { a >= b } -> std::same_as<bool>;
 };
 
-template <typename T>
-using Operator6Wrapper = Operator6WrapperImpl<T, SupportsOperator6<T>>;
+template <typename L, typename R>
+using Operator6Wrapper = Operator6WrapperImpl<L, R, SupportsOperator6<L, R>>;
 
-template <typename T> bool Ref<T>::operator>=(const Ref & other) const
+template <typename T>
+template <typename OtherT>
+bool Ref<T>::operator>=(const Ref<OtherT> & other) const
 {
-    return Operator6Wrapper<T>(*ptr_, *other.ptr_);
+    return Operator6Wrapper<T, OtherT>(*ptr_, *other.ptr_);
 }
 
-template <typename T, bool Supports>
+template <typename L, typename R, bool Supports>
 struct Operator7WrapperImpl;
 
-template <typename T>
-struct Operator7WrapperImpl<T, true>
+template <typename L, typename R>
+struct Operator7WrapperImpl<L, R, true>
 {
-    auto operator()(const T& left, const T& right) const
+    auto operator()(const L& left, const R& right) const
     {
         return left <=> right;
     }
 };
 
-template <typename T>
-struct Operator7WrapperImpl<T, false>
+template <typename L, typename R>
+struct Operator7WrapperImpl<L, R, false>
 {
-    long long operator()(const T& left, const T& right) const
+    long long operator()(const L&, const R&) const
     {
-        throw std::domain_error("Type " + std::string(typeid(T).name()) + " doesn't support operator <=>");
+        throw std::domain_error("Operator " + std::string(typeid(L).name()) + " <=> " + std::string(typeid(R).name()) + " is not supported");
     }
 };
 
-template <typename T>
-concept SupportsOperator7 = requires(const T a, const T b)
+template <typename L, typename R>
+concept SupportsOperator7 = requires(const L a, const R b)
 {
     { a <=> b } -> std::integral;
 };
 
-template <typename T>
-using Operator7Wrapper = Operator7WrapperImpl<T, SupportsOperator7<T>>;
+template <typename L, typename R>
+using Operator7Wrapper = Operator7WrapperImpl<L, R, SupportsOperator7<L, R>>;
 
-template <typename T> auto Ref<T>::operator<=>(const Ref & other) const
+template <typename T>
+template <typename OtherT>
+auto Ref<T>::operator<=>(const Ref<OtherT> & other) const
 {
-    return Operator7Wrapper<T>()(*ptr_, *other.ptr_);
+    return Operator7Wrapper<T, OtherT>()(*ptr_, *other.ptr_);
 }
 
 template <typename T> T *Ref<T>::operator->()
