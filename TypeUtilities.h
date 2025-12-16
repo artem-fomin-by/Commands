@@ -493,7 +493,7 @@ auto Ref<T>::operator[](const Ref<IndexT> &index) const
 
 template <typename T> template <typename... Args> auto Ref<T>::operator()(Args &&...args) const
 {
-    return (*ptr_)(std::forward<Args...>(args...));
+    return (*ptr_)(std::forward<Args>(args)...);
 }
 
 template <typename T> Ref<T>::operator T &()
