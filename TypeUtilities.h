@@ -46,6 +46,9 @@ public:
     const T* operator->() const;
 
     bool equals(const Ref &other) const;
+
+    T& operator*();
+    const T& operator*() const;
 };
 
 template <typename T, typename... Args>
@@ -337,6 +340,16 @@ template <typename T>
 bool Ref<T>::equals(const Ref & other) const
 {
     return ptr_ == other.ptr_;
+}
+
+template <typename T> T &Ref<T>::operator*()
+{
+    return *ptr_;
+}
+
+template <typename T> const T &Ref<T>::operator*() const
+{
+    return *ptr_;
 }
 
 #endif // COMMANDS_TYPEUTILITIES_H
