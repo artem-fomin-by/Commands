@@ -182,6 +182,12 @@ Ref<T> MakeRef(Args&&... args)
    return Ref(std::make_shared<T>(std::forward<Args>(args)...));
 }
 
+template <typename T>
+Ref<T> CopyRef(Ref<T> ref)
+{
+    return MakeRef<T>(ref.value());
+}
+
 template <typename T> bool Ref<T>::operator==(std::nullptr_t) const
 {
     return ptr_ == nullptr;
