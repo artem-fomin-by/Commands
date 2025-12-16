@@ -8,12 +8,12 @@ AbstractCommandArg::AbstractCommandArg(
           consoleName_(consoleName),
           defaultValue_(defaultValue) { }
 
-Ref<std::string const> AbstractCommandArg::type() const
+Ref<std::string> AbstractCommandArg::type() const
 {
     return type_;
 }
 
-Ref<std::string const> AbstractCommandArg::consoleName() const
+Ref<std::string> AbstractCommandArg::consoleName() const
 {
     return consoleName_;
 }

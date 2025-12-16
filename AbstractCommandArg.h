@@ -32,8 +32,8 @@ public:
     template <typename T>
     Ref<T> getValue() const;
 
-    Ref<std::string const> type() const;
-    Ref<std::string const> consoleName() const;
+    Ref<std::string> type() const;
+    Ref<std::string> consoleName() const;
 
     virtual void reset();
     bool isSet() const;
@@ -47,7 +47,7 @@ Ref<T> AbstractCommandArg::getValue() const
     if (!isSet())
         throw std::out_of_range("Can't get value from the argument cause it's not set");
 
-    return std::make_shared<T>(wasSet() ? std::any_cast<T>(*value_) : std::any_cast<T>(*defaultValue_));
+    return MakeRef<T>(wasSet() ? std::any_cast<T>(value_.value()) : std::any_cast<T>(defaultValue_.value()));
 }
 
 #endif // COMMANDS_ABSTRACTCOMMANDARG_H
